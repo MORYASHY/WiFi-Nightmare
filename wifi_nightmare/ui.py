@@ -1,5 +1,4 @@
 # ui.py
-import os
 import re
 import shutil
 from wifi_nightmare.config import (
@@ -93,7 +92,7 @@ def print_grid_menu(items, col_width=45):
     for i in range(0, len(items), 2):
         k, t, d, c, dis = items[i]
         dis_str = f" ({dis})" if dis else ""
-        col1_max = max(col1_max, len(f" [{k}] {t}{dis_str}"), len(f"     {d}"))
+        col1_max = max(col1_max, len(strip_ansi(f" [{k}] {t}{dis_str}")), len(strip_ansi(f"     {d}")))
 
     col_w = max((block_w - 4) // 2, col1_max)
     gap = 4
@@ -126,7 +125,7 @@ def print_grid_menu(items, col_width=45):
 def print_main_menu(interface, esp_status="Not Connected", vif_status="Unknown"):
     print_banner()
     block_w, margin = get_menu_layout()
-    print(' ' * margin + f" Interface : {C_CYAN}{interface:<12}{C_RESET} │ ESP : {esp_status:<22} │ VIF : {vif_status}")
+    print(' ' * margin + f" Interface : {C_CYAN}{str(interface):<12}{C_RESET} │ ESP : {pad_visible(esp_status, 22)} │ VIF : {vif_status}")
     print(' ' * margin + "─" * block_w)
     print()
 
@@ -153,10 +152,11 @@ def print_target_menu(ssid, bssid, channel, client_count, crypto="Unknown", vend
     print(' ' * (margin + title_pad) + title)
     print(' ' * margin + "═" * block_w)
     
-    clean_crypto = crypto.replace("{", "").replace("}", "").replace("'", "")
-    clean_vendor = vendor[:24] if vendor else "Unknown"
+    ssid_str = str(ssid) if ssid is not None else "Unknown"
+    clean_crypto = str(crypto or "Unknown").replace("{", "").replace("}", "").replace("'", "")
+    clean_vendor = str(vendor)[:24] if vendor else "Unknown"
 
-    print(' ' * margin + f" Target  : {C_GREEN}{ssid:<30}{C_RESET} │ BSSID   : {C_YELLOW}{mask_bssid(bssid):<20}{C_RESET}")
+    print(' ' * margin + f" Target  : {C_GREEN}{ssid_str:<30}{C_RESET} │ BSSID   : {C_YELLOW}{mask_bssid(bssid):<20}{C_RESET}")
     print(' ' * margin + f" Channel : {C_YELLOW}{str(channel):<30}{C_RESET} │ Clients : {C_YELLOW}{str(client_count) + ' active':<20}{C_RESET}")
     print(' ' * margin + f" Crypto  : {C_WHITE}{clean_crypto:<30}{C_RESET} │ Vendor  : {C_WHITE}{clean_vendor:<20}{C_RESET}")
     print(' ' * margin + "─" * block_w)
@@ -249,26 +249,31 @@ def print_scan_table(interface, networks, lock):
 
     display_list = []
     with lock:
-        sorted_nets = sorted(networks.items(), key=lambda x: x[1]['RSSI'], reverse=True)
+        sorted_nets = sorted(
+            networks.items(),
+            key=lambda x: x[1].get('RSSI') if x[1].get('RSSI') is not None else -100,
+            reverse=True,
+        )
         for i, (bssid, info) in enumerate(sorted_nets):
             display_list.append(bssid)
-            rssi = info['RSSI']
+            rssi = info.get('RSSI') if info.get('RSSI') is not None else -100
             if rssi > -60: pwr_color = C_GREEN
             elif rssi > -80: pwr_color = C_YELLOW
             else: pwr_color = C_RED
-            hs_mark = f"{C_GREEN}Yes{C_RESET}" if info['Handshake'] else f"{C_GREY}No {C_RESET}"
-            enc = info['Crypto'].replace("{", "").replace("}", "").replace("'", "")
+            hs_mark = f"{C_GREEN}Yes{C_RESET}" if info.get('Handshake') else f"{C_GREY}No {C_RESET}"
+            enc = str(info.get('Crypto', 'Unknown')).replace("{", "").replace("}", "").replace("'", "")
             if enc == "OPN": enc = "OPEN"
-            vendor = info.get('Vendor', 'Unknown')
+            vendor = str(info.get('Vendor') or 'Unknown')
             if len(vendor) > 15: vendor = vendor[:13] + ".."
             client_count = len(info.get('Clients', []))
             cl_str = f"{C_YELLOW}{client_count:<4}{C_RESET}" if client_count > 0 else f"{C_GREY}0   {C_RESET}"
-            ssid_raw = info['SSID']
-            if info['Known']: ssid_display = f"{C_GREEN}{ssid_raw}{C_RESET}"
-            elif info['Hidden']: ssid_display = f"{C_GREY}<HIDDEN>{C_RESET}"
+            ssid_raw = info.get('SSID', 'Unknown')
+            if info.get('Known'): ssid_display = f"{C_GREEN}{ssid_raw}{C_RESET}"
+            elif info.get('Hidden'): ssid_display = f"{C_GREY}<HIDDEN>{C_RESET}"
             else: ssid_display = f"{C_WHITE}{ssid_raw}{C_RESET}"
             wps_mark = f"{C_GREEN}Yes{C_RESET}" if info.get('WPS') else f"{C_GREY}No {C_RESET}"
-            print(f"{i+1:<4} {mask_bssid(bssid):<18} {pwr_color}{rssi:<5}{C_RESET} {hs_mark:<13} {wps_mark:<14} {info['Channel']:<4} {enc:<25} {vendor:<16} {cl_str} {ssid_display}")
+            ch_str = str(info.get('Channel', '?'))
+            print(f"{i+1:<4} {mask_bssid(bssid):<18} {pwr_color}{rssi:<5}{C_RESET} {pad_visible(hs_mark, 4)} {pad_visible(wps_mark, 5)} {ch_str:<4} {enc:<25} {vendor:<16} {cl_str} {ssid_display}")
     return display_list
 
 def print_attack_summary(result):
@@ -311,6 +316,6 @@ def show_saved_db(db_handler):
                 hs = "NO"
                 tm = ""
             hs_col = f"{C_GREEN}{hs}{C_RESET}" if hs == "YES" else f"{C_RED}{hs}{C_RESET}"
-            print(f"{i+1:<4} {mask_bssid(bssid):<20} {hs_col:<20} {tm:<10} {C_GREEN}{ssid}{C_RESET}")
+            print(f"{i+1:<4} {mask_bssid(bssid):<20} {pad_visible(hs_col, 12)} {tm:<10} {C_GREEN}{ssid}{C_RESET}")
             i += 1
         return saved_list
