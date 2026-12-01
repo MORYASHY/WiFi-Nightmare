@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.0.5] - 2026-12-01 — Longer Attack Timeouts (120s → 1800s)
+
+### Changes
+
+- **All 120-second timeouts raised to 1800 seconds (30 minutes)** — WPS
+  Push-Button (PBC) listening, Pixie Dust, and native handshake capture were
+  abandoning slow or quiet targets after only two minutes. They now keep
+  trying for 30 minutes by default.
+- Applied consistently everywhere the value was defined: the WPS PBC sniffer
+  default, the `PixieDustAttack` default, the fallbacks in `main.py`, and both
+  the built-in config defaults (`config.py`) and the shipped `config.yaml`
+  (`attacks.handshake_timeout`, `pixie_dust.timeout`).
+- Unchanged: `pmkid_timeout` (30s), the scan timeout (60s), and short
+  subprocess/socket timeouts (2–15s) used for individual commands.
+
 ## [3.0.4] - 2026-10-28 — Live-Hardware Fix Pass (Deauth, Evil Twin, Beacon) + Standalone Deauth Flood
 
 Every fix in this release was reproduced and confirmed on real hardware

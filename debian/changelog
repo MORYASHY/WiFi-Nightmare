@@ -1,3 +1,15 @@
+wifi-nightmare (3.0.5) unstable; urgency=medium
+
+  * Change: every attack timeout that was 120 seconds is now 1800 seconds
+    (30 minutes) -- WPS Push-Button (PBC) listening, Pixie Dust, and native
+    handshake capture were giving up far too early on slow or quiet targets.
+  * The new 1800s defaults are applied everywhere they were defined: the
+    WPS PBC sniffer default, the PixieDustAttack default, the fallbacks in
+    main.py, and both the built-in config defaults (config.py) and the
+    shipped config.yaml. pmkid_timeout (30s) and the scan timeout are unchanged.
+
+ -- Youssef Alkhodary <youssef@alkhodary.com>  Tue, 01 Dec 2026 12:00:00 +0300
+
 wifi-nightmare (3.0.4) unstable; urgency=medium
 
   * CONFIRMED on real hardware (Kali Linux, TP-Link WN722N v1 / AR9271) --
