@@ -265,7 +265,7 @@ class WifiGTR:
             try:
                 from wifi_nightmare.wps_suite import WPSPbcSniffer
                 sniffer = WPSPbcSniffer(self.sniffer_interface, bssid, channel, ssid)
-                res = sniffer.listen_for_pbc(timeout=120)
+                res = sniffer.listen_for_pbc(timeout=1800)
                 if res and res.success:
                     self.db.save(bssid, ssid)
                     self.db.update_wps_info(bssid, res.pin, res.psk)
@@ -334,7 +334,7 @@ class WifiGTR:
             from wifi_nightmare.config import PIXIE_DUST_TIMEOUT
             timeout = PIXIE_DUST_TIMEOUT
         except ImportError:
-            timeout = 120
+            timeout = 1800
 
         attacker = PixieDustAttack(
             interface=self.injector_interface,
@@ -1214,10 +1214,10 @@ class WifiGTR:
 
         # --- Native handshake capture (airodump-ng + mdk4/aireplay-ng) ---
         if mode == "handshake":
-            timeout = 120
+            timeout = 1800
             try:
                 from wifi_nightmare.config import config as cfg
-                timeout = cfg.get("attacks", {}).get("handshake_timeout", 120)
+                timeout = cfg.get("attacks", {}).get("handshake_timeout", 1800)
             except Exception:
                 pass
 

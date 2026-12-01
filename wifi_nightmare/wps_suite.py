@@ -91,7 +91,7 @@ class WPSPbcSniffer:
         self.target_ssid = target_ssid
         self.stop_event = False
 
-    def listen_for_pbc(self, timeout: int = 120) -> Optional[WPSAttackResult]:
+    def listen_for_pbc(self, timeout: int = 1800) -> Optional[WPSAttackResult]:
         """Monitors beacons and probe responses for WPS Selected Registrar (PBC Active state = 0x04).
         
         When a user pushes the WPS button on the router, the AP immediately broadcasts

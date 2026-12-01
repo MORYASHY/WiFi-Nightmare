@@ -6,11 +6,11 @@ scanning:
   
 attacks:
   deauth_packets: 50
-  handshake_timeout: 120
+  handshake_timeout: 1800
   pmkid_timeout: 30
 
 pixie_dust:
-  timeout: 120
+  timeout: 1800
   verbose: true
 
 database:

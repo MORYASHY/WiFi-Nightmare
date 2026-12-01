@@ -24,7 +24,7 @@ class PixieDustResult:
 
 
 class PixieDustAttack:
-    def __init__(self, interface, target_bssid, target_channel, target_ssid="Unknown", timeout=120):
+    def __init__(self, interface, target_bssid, target_channel, target_ssid="Unknown", timeout=1800):
         self.interface = interface
         self.target_bssid = target_bssid.lower()
         self.target_channel = target_channel

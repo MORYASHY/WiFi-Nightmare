@@ -40,8 +40,8 @@ except ImportError:
 def load_config():
     defaults = {
         'scanning': {'channel_hop_interval': 0.5, 'timeout': 60},
-        'attacks': {'deauth_packets': 50, 'handshake_timeout': 120, 'pmkid_timeout': 30},
-        'pixie_dust': {'timeout': 120, 'verbose': True},
+        'attacks': {'deauth_packets': 50, 'handshake_timeout': 1800, 'pmkid_timeout': 30},
+        'pixie_dust': {'timeout': 1800, 'verbose': True},
         'database': {'path': "wifi_db.json", 'auto_backup': True, 'backup_count': 5},
         'esp32': {'baudrate': 115200, 'timeout': 10},
         'output': {'cracked_passwords': "cracked.txt", 'handshakes_dir': "handshakes",
